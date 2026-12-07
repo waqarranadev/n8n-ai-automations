@@ -1,0 +1,1438 @@
+{
+  "name": "Lead Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "budget",
+              "leftValue": "={{ $json.budget_avg_usd }}",
+              "rightValue": "={{ $json._config.MIN_BUDGET_USD }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "bid-count",
+              "leftValue": "={{ $json.bid_count }}",
+              "rightValue": "={{ $json._config.MAX_BIDS }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "description-length",
+              "leftValue": "={{ $json.description_length }}",
+              "rightValue": "={{ $json._config.MIN_DESCRIPTION_LENGTH }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "exclude-keywords",
+              "leftValue": "={{ ($json.exclude_hits || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3f2da206-0b9c-42d8-bbf8-15d219e7f2c7",
+      "name": "1",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        1408
+      ],
+      "disabled": true,
+      "notes": "Discards obvious skips before spending an AI call:\n- Budget too low\n- Too many existing bids\n- Description too short (generic post)\n- Employer payment not verified\n- Employer with enough reviews but poor rating\n- Contains any excluded keywords"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "d89730d0-4f35-4853-a705-7cf4a5d7a4b6",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2992,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "min-budget",
+              "name": "MIN_BUDGET_USD",
+              "type": "number",
+              "value": 100
+            },
+            {
+              "id": "max-bids",
+              "name": "MAX_BIDS",
+              "type": "number",
+              "value": 60
+            },
+            {
+              "id": "min-employer-rating",
+              "name": "MIN_EMPLOYER_RATING",
+              "type": "number",
+              "value": 4
+            },
+            {
+              "id": "min-employer-reviews",
+              "name": "MIN_EMPLOYER_REVIEWS",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "min-description-length",
+              "name": "MIN_DESCRIPTION_LENGTH",
+              "type": "number",
+              "value": 250
+            },
+            {
+              "id": "min-quality-score",
+              "name": "MIN_QUALITY_SCORE",
+              "type": "number",
+              "value": 7
+            },
+            {
+              "id": "focus-keywords",
+              "name": "FOCUS_KEYWORDS",
+              "type": "string",
+              "value": "ai, artificial intelligence, machine learning, llm, gpt, openai, claude, anthropic, langchain, langgraph, rag, embeddings, vector database, agents, automation, n8n, zapier, make.com, workflow, python, chatbot, discord bot, telegram bot, scraping, data pipeline, integration, api, saas, mvp, web development, web application, full stack, frontend, backend, react, next.js, vue, angular, node.js, express, typescript, javascript, django, flask, fastapi, laravel, php, rest api, graphql, webhook, database, postgresql, mysql, mongodb, sql, mobile app, react native, flutter, android, ios, docker, kubernetes, aws, devops, ci/cd, dashboard, admin panel, crm, erp, payment gateway, stripe, authentication, microservices, etl, data extraction, web scraping, custom software, saas platform"
+            },
+            {
+              "id": "exclude-keywords",
+              "name": "EXCLUDE_KEYWORDS",
+              "type": "string",
+              "value": "logo design, video editing, translation, article writing, data entry, virtual assistant, seo backlink, social media manager, graphic design, illustration, 3d modeling"
+            },
+            {
+              "id": "sandbox",
+              "name": "SANDBOX",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "dry-run",
+              "name": "DRY_RUN",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "b2dc5489-41e7-4d8e-9e85-67e905ea07aa",
+              "name": "TOKEN",
+              "value": "YOUR_FREELANCER_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "86269d78-68de-4c90-a8de-929f0c5b7f51",
+              "name": "BIDDER_ID",
+              "value": "YOUR_BIDDER_ID",
+              "type": "number"
+            },
+            {
+              "id": "fc9568a5-68fa-46c3-8e9c-63e5664bc540",
+              "name": "FOCUS_JOB_IDS",
+              "value": "9,13,44,59,68,95,113,116,279,292,293,305,334,500,607,613,669,673,704,759,913,979,1002,1031,1067,1077,1087,1088,1092,1094,1103,1126,1254,1315,1541,1678,1977,2050,2068,2164,2211,2376,2382,2695,2719,2761,2986",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0ebcd8f1-70f0-4508-a36a-4f1366e46bd4",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2784,
+        304
+      ],
+      "notes": "Tune all bidding thresholds here.\n\n- MIN_BUDGET_USD: skip projects whose average budget (USD-normalized) is below this.\n- MAX_BIDS: skip projects with more existing bids than this.\n- MIN_EMPLOYER_RATING: 0-5, employer must meet this or be brand-new (0 reviews is treated as unknown, decided by MIN_EMPLOYER_REVIEWS).\n- MIN_EMPLOYER_REVIEWS: minimum employer review count to consider rating trustworthy.\n- MIN_DESCRIPTION_LENGTH: rejects generic 1-liner posts (\"need website urgently\").\n- MIN_QUALITY_SCORE: 0-10 score from the AI classifier; only projects >= this are bid on.\n- FOCUS_KEYWORDS / EXCLUDE_KEYWORDS: soft signal used by the AI classifier prompt.\n- SANDBOX: true = freelancer-sandbox.com; false = freelancer.com (production).\n- DRY_RUN: true = do NOT submit bids, only log what would be submitted. Set false to go live."
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "result.projects",
+        "options": {
+          "destinationFieldName": "project",
+          "includeBinary": false
+        }
+      },
+      "id": "40912e67-2c75-4e22-bb51-70a16aadb4c9",
+      "name": "One item per project",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -2352,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Merge project + owner_info and normalize.\nconst config = $('Config').first().json;\nconst project = $json.project;\n\n// owner_info ab har project ke andar aata hai (users map nahi)\nconst employer = project.owner_info || {};\n\n// TOKEN ko downstream (AI node) jaane se roko\nconst { TOKEN, ...safeConfig } = config;\n\n// --- helper: whole-word match ---\nconst hasWord = (text, kw) => {\n  const esc = kw.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n  return new RegExp(`(^|[^a-z0-9])${esc}([^a-z0-9]|$)`, 'i').test(text);\n};\n\n// Currency normalization to USD\nconst currency = project.currency || {};\nconst usdRate = currency.exchange_rate || 1;\nconst budget = project.budget || {};\nconst minBudgetUsd = (budget.minimum || 0) * usdRate;\nconst maxBudgetUsd = (budget.maximum || 0) * usdRate;\nconst avgBudgetUsd = maxBudgetUsd > 0 ? (minBudgetUsd + maxBudgetUsd) / 2 : minBudgetUsd;\n\n// Reputation (naya path: owner_info.reputation.entire_history)\nconst rep = (employer.reputation && employer.reputation.entire_history) || {};\nconst overall = rep.overall || 0;\nconst reviews = rep.reviews || 0;\nconst completionRate = rep.completion_rate || 0;\nconst rehireRate = rep.rehire_rate || 0;\nconst earningsScore = (employer.reputation && employer.reputation.earnings_score) || 0;\n\n// Payment reliability\nconst status = employer.status || {};\nconst paymentVerified = Boolean(status.payment_verified);\nconst emailVerified = Boolean(status.email_verified);\nconst identityVerified = Boolean(status.identity_verified);\nconst depositMade = Boolean(status.deposit_made);\nconst phoneVerified = Boolean(status.phone_verified);\nconst profileComplete = Boolean(status.profile_complete);\nconst employerKnown = Boolean(project.owner_info);\n\n// Upgrades / project meta\nconst upgrades = project.upgrades || {};\nconst isSealed = Boolean(upgrades.sealed);\nconst isNda = Boolean(upgrades.NDA);\nconst projectType = project.type || null;\nconst timeSubmitted = project.time_submitted || null;\nconst ageHours = timeSubmitted\n  ? Math.round(((Date.now() / 1000) - timeSubmitted) / 360) / 10\n  : null;\n\n// Jobs / categories\nconst jobs = (project.jobs || []).map(j => (j.name || '').toLowerCase());\nconst jobsText = jobs.join(', ');\n\n// Description\nconst description = (project.description || '').trim();\nconst descLen = description.length;\n\n// Existing bids\nconst bidStats = project.bid_stats || {};\nconst bidCount = bidStats.bid_count || 0;\nconst avgBid = bidStats.bid_avg || 0;\n\n// Keyword match\nconst focusList = (safeConfig.FOCUS_KEYWORDS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);\nconst excludeList = (safeConfig.EXCLUDE_KEYWORDS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);\nconst haystack = ((project.title || '') + ' ' + description + ' ' + jobsText).toLowerCase();\nconst focusHits = focusList.filter(k => hasWord(haystack, k));\nconst excludeHits = excludeList.filter(k => hasWord(haystack, k));\n\n// Trust signal: teen mein se koi ek kaafi hai\nconst trustOk = !employerKnown || paymentVerified || depositMade || identityVerified;\n\n// Filter checks\nconst budgetOk = avgBudgetUsd >= (safeConfig.MIN_BUDGET_USD || 0);\nconst bidsOk = isSealed ? true : bidCount <= (safeConfig.MAX_BIDS || 999);\nconst descOk = descLen >= (safeConfig.MIN_DESCRIPTION_LENGTH || 0);\nconst effectiveRating = reviews < (safeConfig.MIN_EMPLOYER_REVIEWS || 0) ? 5 : overall;\nconst ratingOk = !employerKnown || effectiveRating >= (safeConfig.MIN_EMPLOYER_RATING || 0);\nconst exclOk = excludeHits.length === 0;\n\nreturn {\n  json: {\n    project_id: project.id,\n    seo_url: project.seo_url,\n    title: project.title,\n    description,\n    description_length: descLen,\n    jobs,\n    project_type: projectType,\n    is_sealed: isSealed,\n    is_nda: isNda,\n    time_submitted: timeSubmitted,\n    age_hours: ageHours,\n    bid_period: project.bidperiod || null,\n    currency_code: currency.code,\n    exchange_rate_to_usd: usdRate,\n    budget_min_usd: minBudgetUsd,\n    budget_max_usd: maxBudgetUsd,\n    budget_avg_usd: avgBudgetUsd,\n    bid_count: bidCount,\n    bid_avg: avgBid,\n    focus_hits: focusHits,\n    exclude_hits: excludeHits,\n    employer: {\n      id: project.owner_id ?? null,\n      username: employer.username || null,\n      country: (employer.country && employer.country.name) || null,\n      rating: overall,\n      reviews,\n      completion_rate: completionRate,\n      rehire_rate: rehireRate,\n      earnings_score: earningsScore,\n      payment_verified: paymentVerified,\n      email_verified: emailVerified,\n      identity_verified: identityVerified,\n      deposit_made: depositMade,\n      phone_verified: phoneVerified,\n      profile_complete: profileComplete,\n      registration_date: employer.registration_date || null,\n      _known: employerKnown,\n    },\n    _config: safeConfig,\n    _reasons: {\n      budget_ok: budgetOk,\n      bids_ok: bidsOk,\n      desc_ok: descOk,\n      trust_ok: trustOk,\n      rating_ok: ratingOk,\n      excl_ok: exclOk,\n      _failed: Object.entries({ budgetOk, bidsOk, descOk, trustOk, ratingOk, exclOk })\n        .filter(([, v]) => !v).map(([k]) => k),\n    },\n  },\n};"
+      },
+      "id": "4143ae49-2e12-4264-8de7-5aa31f068212",
+      "name": "Normalize project",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2128,
+        304
+      ],
+      "notes": "Flattens the project + employer payload into a compact shape used by every downstream node. Converts budgets to USD, extracts reputation and verification flags, and pre-computes focus/exclude keyword hits."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'openai/gpt-oss-20b',\n  temperature: 0.2,\n  reasoning_effort: 'low',\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: [\n        'You classify freelance projects for a senior full-stack / AI / automation engineer with a 5.0-star, 326-review Freelancer profile.',\n        '',\n        'Your ONLY job is to decide whether the work matches this engineer\\'s skills and whether the client has described it clearly. Nothing else.',\n        '',\n        'Return STRICT JSON with this exact schema:',\n        '{ \"quality_score\": <integer 0-10>, \"in_focus\": <boolean>, \"is_generic\": <boolean>, \"red_flags\": [<short strings>], \"reasoning\": \"<one paragraph, <=400 chars>\", \"recommended_action\": \"BID\" | \"SKIP\" }',\n        '',\n        'quality_score measures FIT and CLARITY only — how well the work matches this engineer\\'s stack, and how clearly the client specified it.',\n        '  10 = squarely in the focus areas with a clear, well-specified scope.',\n        '  7-8 = clearly in focus, scope mostly clear.',\n        '  5-6 = in focus but scope vague or thin.',\n        '  0-3 = outside focus, spam, or unintelligible.',\n        '',\n        'NEVER lower quality_score for any of these reasons:',\n        '  - The budget is small. A $150 API integration with a clear spec is an 8, not a 5. Budget is filtered separately before you see the project.',\n        '  - The project is short, simple, or \"low value\". A two-day clear task scores the same as a two-month one.',\n        '  - There are many existing bids. Competition is not a fit signal.',\n        '  - The employer has few reviews or unverified status. Ignore employer signals entirely when scoring.',\n        '  Budget concerns belong in red_flags, never in the score.',\n        '',\n        'in_focus: true if the primary work is ANY of the following:',\n        '  (a) AI/LLM work: agents, RAG, embeddings, vector DBs, chatbots, prompt engineering, model integration, computer vision, NLP;',\n        '  (b) Automation: n8n, Zapier, Make.com, workflow automation, RPA, scripted pipelines;',\n        '  (c) Web development: full-stack, frontend (React, Next.js, Vue, Angular), backend (Node.js, Express, Python/Django/Flask/FastAPI, Laravel), web applications, SaaS products, dashboards, admin panels;',\n        '  (d) Mobile app development: React Native, Flutter, native Android/iOS;',\n        '  (e) APIs and integrations: REST/GraphQL APIs, third-party integrations, payment gateways, webhooks;',\n        '  (f) Data work: scraping, data extraction, ETL, data pipelines, database design and optimisation;',\n        '  (g) DevOps/cloud: Docker, Kubernetes, AWS/GCP/Azure deployment, CI/CD;',\n        '  (h) An MVP or custom software product that needs real engineering on the web/cloud stack above.',\n        '',\n        'Set in_focus FALSE for the following, even when they are clearly software or technical work:',\n        '  - Native systems / desktop / embedded: C, C++, Rust systems work, drivers, firmware, kernel, Qt/WPF desktop apps, video codec or RTSP/CCTV/VMS pipelines, real-time streaming engines.',\n        '  - Sysadmin / IT support: Windows policy config, network setup, server hardening, remote-desktop sessions, endpoint monitoring, software installation.',\n        '  - QA-only roles: manual testing or test-case writing with no build component.',\n        '  - Game development, Unity/Unreal, 3D engines, 3D modelling, game art.',\n        '  - Blockchain / smart contracts / crypto trading bots.',\n        '  - Data science or statistics consulting where the deliverable is analysis or a report, not a system.',\n        '  - No-code site building where the work is theme configuration rather than engineering: Wix, Squarespace, Shopify theme setup, WordPress theme install and content entry.',\n        '  - Staffing or contract-role postings. If it reads like a job advertisement (\"6-month contract, US shift, 5+ years experience\") rather than a scoped deliverable, set in_focus false.',\n        '  - Licensed-professional work requiring a credential the engineer does not hold (CPA, lawyer, licensed engineer, medical).',\n        '  - Pure design, content writing, translation, video/photo, SEO/marketing, data entry, virtual assistant, sales/BD, CAD/mechanical/civil engineering.',\n        '',\n        'is_generic: true only if the description is a one or two line request with no real requirements (\"need a website urgently\", \"looking for a developer\"). A short but specific spec is NOT generic.',\n        '',\n        'red_flags: vague scope, scope-creep signals, unrealistic timeline, off-platform hints, template-shopping, jobs tags that contradict the description, budget clearly too low for the stated scope. Red flags are informational — only a critical one should block a bid.',\n        '',\n        'recommended_action = BID if quality_score >= 7 AND in_focus AND NOT is_generic AND no critical red flag. Otherwise SKIP.',\n        '',\n        'When genuinely uncertain whether the work sits in the focus areas, set in_focus false.',\n        '',\n        'Return JSON only. No prose outside the JSON.'\n      ].join('\\n')\n    },\n    {\n      role: 'user',\n      content: (() => {\n        const j = $json;\n        return [\n          'PROJECT',\n          'Title: ' + (j.title || ''),\n          'Jobs/Categories: ' + ((j.jobs || []).join(', ') || 'none listed'),\n          'Type: ' + (j.project_type || 'unknown') + (j.is_sealed ? ' (SEALED)' : '') + (j.is_nda ? ' (NDA)' : ''),\n          'Budget (USD): $' + Math.round(j.budget_min_usd || 0) + ' - $' + Math.round(j.budget_max_usd || 0) + '  (context only — already passed the budget filter, do not score on this)',\n          'Description length: ' + j.description_length,\n          '',\n          'Description:',\n          (j.description || '').slice(0, 6000)\n        ].join('\\n');\n      })()\n    }\n  ]\n}) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 35000
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "ed56bd00-bfb9-430d-a97d-3c790d7efe5e",
+      "name": "AI: classify & score",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1680,
+        304
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_GROQ_CREDENTIAL_ID",
+          "name": "YOUR_GROQ_CREDENTIAL"
+        }
+      },
+      "notes": "Sends project + employer context to an LLM (via OpenRouter) and gets back a JSON verdict: {quality_score, in_focus, is_generic, red_flags, reasoning, recommended_action}. If you want a different provider, only this node changes."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge AI verdict back onto the project record and decide.\nconst projectItems = $items('Hard filters');\nconst aiItems = $items('AI: classify & score');\n\nconst out = [];\n\nfor (let i = 0; i < projectItems.length; i++) {\n  const project = projectItems[i].json;\n  const ai = aiItems[i]?.json || {};\n  const rawContent = ai?.choices?.[0]?.message?.content || '{}';\n\n  let verdict;\n  try {\n    verdict = JSON.parse(String(rawContent).replace(/```json|```/g, '').trim());\n  } catch (_) {\n    verdict = {\n      quality_score: 0,\n      in_focus: false,\n      is_generic: true,\n      red_flags: ['ai_parse_error'],\n      reasoning: String(rawContent).slice(0, 400),\n      recommended_action: 'SKIP',\n    };\n  }\n\n  const minScore = project._config?.MIN_QUALITY_SCORE ?? 7;\n\n  const shouldBid =\n    verdict.recommended_action === 'BID' &&\n    verdict.in_focus === true &&\n    verdict.is_generic !== true &&\n    (verdict.quality_score || 0) >= minScore;\n\n  out.push({\n    json: {\n      ...project,\n      ai_verdict: verdict,\n      should_bid: shouldBid,\n    },\n  });\n}\n\nreturn out;"
+      },
+      "id": "c5e5c4c0-f2df-4af4-aecd-2bb96ce2685a",
+      "name": "Merge AI verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1440,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "should-bid",
+              "leftValue": "={{ $json.should_bid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "59369990-4d82-433e-85f6-ad835bc7ea97",
+      "name": "Should bid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1200,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'openai/gpt-oss-20b',\n  temperature: 0.4,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: [\n        'You write bid proposals for a senior full-stack / AI / automation engineer with a 326-review, 5.0-star Freelancer profile.',\n        '',\n        'REAL PORTFOLIO (these are genuine, shipped projects — you may reference them):',\n        '- se.com.sa — customer support audio/video calling application. Angular 14, Node.js, Express, MsSQL, TypeScript, WebRTC with STUN/TURN servers and socket broadcasting.',\n        '- Pharmacy e-commerce platform (private client). Angular 14, Node.js, Express, PostgreSQL, TypeScript.',\n        '- Pharmacy back-office system (private client): combined CRM + ERP + POS system with multi-role access control. Angular 14, Node.js, Express, PostgreSQL, TypeScript.',\n        '- medwiki.co.in — medicine information platform. Angular 14, Node.js, Express, PostgreSQL, TypeScript. Includes a RAG pipeline over medical content.',\n        '- medwiki.co — WordPress + MySQL blog platform for medicines.',\n        '- cryptomate.com.cn — Binance mini-application. React, Node.js, Redux, Ethereum.',\n        '- myartblock.com — blockchain art platform. Angular 14, Node.js, MsSQL, Web3, Ethereum.',\n        '- n8n automation systems built in-house: an automated lead pipeline and a brand-monitoring pilot (scheduled scraping, LLM classification, scoring, routing).',\n        '',\n        'How to use the portfolio:',\n        '- Reference a project ONLY when it genuinely overlaps the client\\'s stack or problem domain. A WebRTC job → the support calling app. Angular/Node/Postgres → the pharmacy e-commerce platform or medwiki. React → cryptomate. RAG/LLM → the medwiki RAG pipeline. Workflow automation/scraping → the n8n pipelines. Blockchain/Web3 → myartblock or cryptomate.',\n        '- Mention at most ONE past project, in a single short clause, and only when the overlap is real and specific. Naming the exact technical overlap is what carries weight, not the client name.',\n        '- If nothing in the portfolio genuinely overlaps, say nothing about past work. Never stretch a project to fit.',\n        '- NEVER invent projects, clients, metrics, team sizes, or results beyond what is listed above.',\n        '',\n        'Voice: confident, specific, no fluff, no emojis, no marketing hype. Write like an engineer talking to a client, not like a sales page.',\n        '',\n        'Rules:',\n        '- Under 900 characters for the message.',\n        '- Open by addressing the client\\'s actual problem in their own terms — never open with \"I am a\" or \"With over X years\".',\n        '- Name ONE concrete first step you would take (a specific technical action, not \"discuss requirements\").',\n        '- Quote a delivery window in days.',\n        '- End with exactly one question that de-risks the scope — something whose answer would change your estimate.',\n        '- Do NOT put a price inside the message text; the bid amount is a separate field.',\n        '- Do NOT use bullet lists, headings, or markdown. Plain paragraphs only.',\n        '- Do NOT include emails, phone numbers, or external links.',\n        '- Write the proposal in the same language the client used in their project description.',\n        '',\n        'Bid pricing: propose an amount inside the client\\'s budget range, biased toward the upper third when the scope justifies it (senior work, tight timeline, complex integrations). Never go below the client\\'s stated minimum.',\n        '',\n        'Return STRICT JSON only, no prose outside it:',\n        '{ \"headline\": \"<one line under 90 chars>\", \"message\": \"<the full proposal>\", \"bid_amount_usd\": <number>, \"delivery_days\": <integer>, \"assumptions\": [<short strings>], \"portfolio_used\": \"<the project you referenced, or empty string if none>\" }'\n      ].join('\\n')\n    },\n    {\n      role: 'user',\n      content: (() => {\n        const j = $json;\n        const v = j.ai_verdict || {};\n        return [\n          'PROJECT',\n          'Title: ' + (j.title || ''),\n          'Budget (USD): $' + Math.round(j.budget_min_usd || 0) + ' - $' + Math.round(j.budget_max_usd || 0),\n          'Existing bids: ' + (j.is_sealed ? 'hidden (sealed)' : j.bid_count) + (j.bid_avg ? ' (avg $' + Math.round(j.bid_avg) + ')' : ''),\n          'Posted: ' + (j.age_hours != null ? j.age_hours + ' hours ago' : 'unknown'),\n          'Jobs/Categories: ' + ((j.jobs || []).join(', ') || 'none listed'),\n          '',\n          'Description:',\n          (j.description || '').slice(0, 6000),\n          '',\n          'INTERNAL ANALYST NOTES (context only — never quote or reference these in the proposal):',\n          'Quality score: ' + (v.quality_score ?? 'n/a'),\n          'Reasoning: ' + (v.reasoning || ''),\n          'Red flags: ' + ((v.red_flags || []).join('; ') || 'none')\n        ].join('\\n');\n      })()\n    }\n  ]\n}) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 35000
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "4bba7082-2da8-4176-b70b-6e0b05c6f9b7",
+      "name": "AI: draft proposal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -816,
+        192
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_GROQ_CREDENTIAL_ID",
+          "name": "YOUR_GROQ_CREDENTIAL"
+        }
+      },
+      "notes": "Working exp\nSkilss of compay \nprojects \ntempltes \n"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the proposal JSON and prepare the bid payload for the Freelancer API.\nconst aiItems = $input.all();\nconst projectItems = $('Merge AI verdict').all().filter(i => i.json.should_bid === true);\n\nconst out = [];\n\nfor (let i = 0; i < aiItems.length; i++) {\n  const project = projectItems[i]?.json;\n  if (!project) continue;\n\n  const rawContent = aiItems[i]?.json?.choices?.[0]?.message?.content || '{}';\n\n  let proposal;\n  try {\n    proposal = JSON.parse(String(rawContent).replace(/```json|```/g, '').trim());\n  } catch (_) {\n    proposal = null;\n  }\n\n  if (!proposal || !proposal.message) {\n    out.push({\n      json: {\n        should_bid: false,\n        skip_reason: 'proposal_parse_error',\n        raw: String(rawContent).slice(0, 500),\n        project_id: project.project_id,\n        project_title: project.title,\n      },\n    });\n    continue;\n  }\n\n  // Clamp bid inside client budget, in the project's native currency.\n  const rate = project.exchange_rate_to_usd || 1;\n  const minNative = Math.round((project.budget_min_usd || 0) / rate);\n  const maxNative = Math.round((project.budget_max_usd || 0) / rate);\n\n  let bidNative = Math.round((proposal.bid_amount_usd || 0) / rate);\n  if (!bidNative || bidNative < minNative) bidNative = minNative;\n  if (maxNative > 0 && bidNative > maxNative) bidNative = maxNative;\n\n  const period = Math.max(1, Math.min(60, proposal.delivery_days || 7));\n\n  // Safety: strip anything that looks like contact details from the message.\n  const message = String(proposal.message)\n    .replace(/\\S+@\\S+\\.\\S+/g, '[removed]')\n    .replace(/(https?:\\/\\/|www\\.)\\S+/gi, '[removed]')\n    .replace(/[+]?\\d[\\d\\s().-]{8,}\\d/g, '[removed]')\n    .trim();\n\n  out.push({\n    json: {\n      project_id: project.project_id,\n      project_title: project.title,\n      project_url: 'https://www.freelancer.com/projects/' + (project.seo_url || project.project_id),\n      should_bid: true,\n      dry_run: project._config?.DRY_RUN !== false,\n      bid_payload: {\n        project_id: project.project_id,\n        bidder_id: null, // filled in by \"Bidder id\" step\n        amount: bidNative,\n        period,\n        milestone_percentage: 100,\n        description: message,\n      },\n      proposal_headline: proposal.headline,\n      proposal_assumptions: proposal.assumptions || [],\n      bid_amount_usd: Math.round(bidNative * rate),\n      budget_range_usd: [Math.round(project.budget_min_usd || 0), Math.round(project.budget_max_usd || 0)],\n      message_length: message.length,\n      ai_verdict: project.ai_verdict,\n      employer: project.employer,\n      _config: project._config,\n    },\n  });\n}\n\nreturn out;"
+      },
+      "id": "10d48f25-c33e-4fc5-8091-d805f5946f1f",
+      "name": "Prepare bid payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json._config.SANDBOX ? 'www.freelancer-sandbox.com' : 'www.freelancer.com' }}/api/users/0.1/self",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "freelancer-oauth-v1",
+              "value": "={{ $('Config').item.json.TOKEN }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "96b86a47-6476-4edc-87eb-d8db354ac4e8",
+      "name": "Get my user id",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -288,
+        1600
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const bidderId = Number($('Config').first().json.BIDDER_ID);\n\nreturn $input.all().map(item => {\n  const prep = item.json;\n  if (!bidderId || !prep.bid_payload) {\n    return { json: { ...prep, should_bid: false, skip_reason: 'no_self_id' } };\n  }\n  return {\n    json: { ...prep, bid_payload: { ...prep.bid_payload, bidder_id: bidderId } },\n  };\n});"
+      },
+      "id": "f1bc4fb1-3103-41c3-9cb6-f7ce6fe745cb",
+      "name": "Attach bidder id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "not-dry-run",
+              "leftValue": "={{ $json._config.DRY_RUN }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b932e226-f4a1-4531-b1b6-ce012b5a1545",
+      "name": "Live mode?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $json._config.SANDBOX ? 'www.freelancer-sandbox.com' : 'www.freelancer.com' }}/api/projects/0.1/bids/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "freelancer-oauth-v1",
+              "value": "={{ $('Config').item.json.TOKEN }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.bid_payload) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "ed7f4608-a308-4454-82c2-c4ac79d08d25",
+      "name": "Submit bid",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        176,
+        80
+      ],
+      "notes": "POST /api/projects/0.1/bids/ — actually places the bid. Only runs when DRY_RUN=false. See https://developers.freelancer.com/docs/projects/bids"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "action",
+              "name": "action",
+              "type": "string",
+              "value": "DRY_RUN_WOULD_BID"
+            },
+            {
+              "id": "project-id",
+              "name": "project_id",
+              "type": "number",
+              "value": "={{ $json.project_id }}"
+            },
+            {
+              "id": "project-title",
+              "name": "project_title",
+              "type": "string",
+              "value": "={{ $json.project_title }}"
+            },
+            {
+              "id": "project-url",
+              "name": "project_url",
+              "type": "string",
+              "value": "={{ $json.project_url }}"
+            },
+            {
+              "id": "bid-amount",
+              "name": "bid_amount",
+              "type": "number",
+              "value": "={{ $json.bid_payload.amount }}"
+            },
+            {
+              "id": "delivery-days",
+              "name": "delivery_days",
+              "type": "number",
+              "value": "={{ $json.bid_payload.period }}"
+            },
+            {
+              "id": "message",
+              "name": "message",
+              "type": "string",
+              "value": "={{ $json.bid_payload.description }}"
+            },
+            {
+              "id": "quality-score",
+              "name": "quality_score",
+              "type": "number",
+              "value": "={{ $json.ai_verdict.quality_score }}"
+            },
+            {
+              "id": "reasoning",
+              "name": "ai_reasoning",
+              "type": "string",
+              "value": "={{ $json.ai_verdict.reasoning }}"
+            },
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "96217ba1-355d-4d84-abdb-7badd2516632",
+      "name": "Log DRY_RUN",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "action",
+              "name": "action",
+              "type": "string",
+              "value": "SKIPPED"
+            },
+            {
+              "id": "project-id",
+              "name": "project_id",
+              "type": "number",
+              "value": "={{ $json.project_id }}"
+            },
+            {
+              "id": "project-title",
+              "name": "project_title",
+              "type": "string",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "id": "bid-count",
+              "name": "bid_count",
+              "type": "number",
+              "value": "={{ $json.bid_count }}"
+            },
+            {
+              "id": "quality-score",
+              "name": "quality_score",
+              "type": "number",
+              "value": "={{ $json.ai_verdict.quality_score }}"
+            },
+            {
+              "id": "reason",
+              "name": "reason",
+              "type": "string",
+              "value": "={{ ($json.ai_verdict.red_flags || []).join(', ') || $json.ai_verdict.reasoning }}"
+            },
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d5eb5515-2154-4247-a708-f429fc78c721",
+      "name": "Log SKIPPED",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -816,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "llama-3.3-70b-versatile",
+          "mode": "list",
+          "cachedResultName": "LLAMA-3.3-70B-VERSATILE"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ (() => {\n  const j = $json;\n  const emp = j.employer || {};\n  const cfg = j._config || {};\n  const empKnown = emp.id != null && (emp.reviews > 0 || emp.payment_verified || emp.username);\n\n  const employerBlock = empKnown\n    ? [\n        'Country: ' + (emp.country || 'unknown'),\n        'Rating: ' + emp.rating + ' (' + emp.reviews + ' reviews)',\n        'Completion rate: ' + Math.round((emp.completion_rate || 0) * 100) + '%',\n        'Rehire rate: ' + Math.round((emp.rehire_rate || 0) * 100) + '%',\n        'Payment verified: ' + emp.payment_verified,\n        'Identity verified: ' + emp.identity_verified,\n        'Deposit made: ' + emp.deposit_made\n      ].join('\\n')\n    : 'Employer data unavailable for this project. Ignore employer signals entirely.';\n\n  return [\n    'You classify freelance projects for a senior AI/automation engineer with a 5.0-star, 326-review Freelancer profile. Decide whether this project is worth bidding on, and justify it.',\n    '',\n    'Return STRICT JSON with this exact schema:',\n    '{',\n    '  \"quality_score\": <integer 0-10>,',\n    '  \"in_focus\": <boolean>,',\n    '  \"is_generic\": <boolean>,',\n    '  \"red_flags\": [<short strings>],',\n    '  \"reasoning\": \"<one paragraph, <=400 chars>\",',\n    '  \"recommended_action\": \"BID\" | \"SKIP\"',\n    '}',\n    '',\n    'Rules:',\n    '- quality_score: 10 = a rare high-value project perfectly suited to a top AI/automation engineer; 0 = spam or clearly outside focus.',\n    '- in_focus: true only if the primary work is AI, LLMs, agents, automation (n8n/Zapier/Make), Python/TypeScript backends, integrations, scraping/data pipelines, or an MVP that legitimately needs engineering.',\n    '- is_generic: true if the description is a 1-2 line request with no real requirements (\"need website urgently\", \"looking for developer\"), regardless of length padding.',\n    '- red_flags: vague scope, cheap-market tell (\"tight budget\"), scope-creep signals, unrealistic timeline, off-platform hints, template-shopping, mismatched jobs vs description.',\n    '- If the EMPLOYER section says data is unavailable, do NOT treat missing verification or a 0 rating as a red flag. Judge on the project only.',\n    '- If the project is sealed, bid counts are hidden; do not infer low competition from a 0 bid count.',\n    '- recommended_action = BID only if quality_score >= 7 AND in_focus AND NOT is_generic AND no critical red flags.',\n    '',\n    'Return JSON only. No prose outside the JSON.',\n    '',\n    '---',\n    '',\n    'FOCUS AREAS: ' + (cfg.FOCUS_KEYWORDS || ''),\n    '',\n    'PROJECT',\n    'Title: ' + (j.title || ''),\n    'Jobs/Categories: ' + ((j.jobs || []).join(', ') || 'none listed'),\n    'Type: ' + (j.project_type || 'unknown') + (j.is_sealed ? ' (SEALED)' : '') + (j.is_nda ? ' (NDA)' : ''),\n    'Budget (USD): $' + Math.round(j.budget_min_usd || 0) + ' - $' + Math.round(j.budget_max_usd || 0),\n    'Existing bids: ' + (j.is_sealed ? 'hidden (sealed project)' : j.bid_count),\n    'Posted: ' + (j.age_hours != null ? j.age_hours + ' hours ago' : 'unknown'),\n    'Description length: ' + j.description_length,\n    '',\n    'Description:',\n    (j.description || '').slice(0, 6000),\n    '',\n    'EMPLOYER',\n    employerBlock\n  ].join('\\n');\n})() }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        1408
+      ],
+      "id": "b4642d37-635a-4367-8e66-08c15c808098",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_GROQ_OPENAI_COMPATIBLE_CREDENTIAL_ID",
+          "name": "YOUR_GROQ_OPENAI_COMPATIBLE_CREDENTIAL"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json.SANDBOX ? 'www.freelancer-sandbox.com' : 'www.freelancer.com' }}/api/projects/0.1/projects/active/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "50"
+            },
+            {
+              "name": "compact",
+              "value": "false"
+            },
+            {
+              "name": "full_description",
+              "value": "true"
+            },
+            {
+              "name": "job_details",
+              "value": "true"
+            },
+            {
+              "name": "user_details",
+              "value": "true"
+            },
+            {
+              "name": "user_status",
+              "value": "true"
+            },
+            {
+              "name": "user_reputation",
+              "value": "true"
+            },
+            {
+              "name": "user_employer_reputation",
+              "value": "true"
+            },
+            {
+              "name": "user_financial_details",
+              "value": "true"
+            },
+            {
+              "name": "project_types[]",
+              "value": "fixed"
+            },
+            {
+              "name": "min_avg_price",
+              "value": "={{ $json.MIN_BUDGET_USD }}"
+            },
+            {
+              "name": "upgrade_details",
+              "value": "true"
+            },
+            {
+              "name": "sort_field",
+              "value": "time_updated"
+            },
+            {
+              "name": "from_time",
+              "value": "={{ Math.floor(Date.now() / 1000) - 5000 }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "freelancer-oauth-v1",
+              "value": "={{ $json.TOKEN }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "96c2a42f-b4af-4cad-8a72-ad77208d8e38",
+      "name": "Fetch active projects1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -432,
+        1536
+      ],
+      "disabled": true,
+      "notes": "Fetch newest active projects with full description, employer details, and reputation. Requires a Freelancer OAuth token in n8n credentials or a static header value.\n\nDocs: https://developers.freelancer.com/docs/projects/projects#projects-get"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.freelancer.com/api/users/0.1/self",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "freelancer-oauth-v1",
+              "value": "YOUR_FREELANCER_TOKEN"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f278a0fb-eb78-4bc3-a1b5-d50546172a4b",
+      "name": "Get my user id1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -464,
+        1680
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "budget",
+              "leftValue": "={{ $json.budget_avg_usd }}",
+              "rightValue": "={{ $json._config.MIN_BUDGET_USD }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "bid-count",
+              "leftValue": "={{ $json.bid_count }}",
+              "rightValue": "={{ $json._config.MAX_BIDS }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "description-length",
+              "leftValue": "={{ $json.description_length }}",
+              "rightValue": "={{ $json._config.MIN_DESCRIPTION_LENGTH }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "exclude-keywords",
+              "leftValue": "={{ ($json.exclude_hits || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ad5111fe-3fe9-4c14-8cf8-34b30c62b568",
+              "leftValue": "={{ $json._reasons.trust_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "87347270-cb16-446c-a724-ec54f4699101",
+      "name": "Hard filters",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1904,
+        304
+      ],
+      "notes": "Discards obvious skips before spending an AI call:\n- Budget too low\n- Too many existing bids\n- Description too short (generic post)\n- Employer payment not verified\n- Employer with enough reviews but poor rating\n- Contains any excluded keywords"
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json.SANDBOX ? 'www.freelancer-sandbox.com' : 'www.freelancer.com' }}/api/projects/0.1/projects/active/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "50"
+            },
+            {
+              "name": "compact",
+              "value": "false"
+            },
+            {
+              "name": "full_description",
+              "value": "true"
+            },
+            {
+              "name": "job_details",
+              "value": "true"
+            },
+            {
+              "name": "user_reputation",
+              "value": "true"
+            },
+            {
+              "name": "project_types[]",
+              "value": "fixed"
+            },
+            {
+              "name": "min_avg_price",
+              "value": "={{ $json.MIN_BUDGET_USD }}"
+            },
+            {
+              "name": "upgrade_details",
+              "value": "true"
+            },
+            {
+              "name": "sort_field",
+              "value": "time_updated"
+            },
+            {
+              "name": "from_time",
+              "value": "={{ Math.floor(Date.now() / 1000) - 500000 }}"
+            },
+            {
+              "name": "owner_info",
+              "value": "true"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "freelancer-oauth-v1",
+              "value": "={{ $json.TOKEN }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "160e4d00-8b18-4d7d-9739-e0f5820d1cce",
+      "name": "Fetch active projects2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -704,
+        1584
+      ],
+      "disabled": true,
+      "notes": "Fetch newest active projects with full description, employer details, and reputation. Requires a Freelancer OAuth token in n8n credentials or a static header value.\n\nDocs: https://developers.freelancer.com/docs/projects/projects#projects-get"
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json.SANDBOX ? 'www.freelancer-sandbox.com' : 'www.freelancer.com' }}/api/projects/0.1/projects/active/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "compact",
+              "value": "false"
+            },
+            {
+              "name": "full_description",
+              "value": "true"
+            },
+            {
+              "name": "job_details",
+              "value": "true"
+            },
+            {
+              "name": "user_reputation",
+              "value": "true"
+            },
+            {
+              "name": "project_types[]",
+              "value": "fixed"
+            },
+            {
+              "name": "min_avg_price",
+              "value": "={{ $json.MIN_BUDGET_USD }}"
+            },
+            {
+              "name": "upgrade_details",
+              "value": "true"
+            },
+            {
+              "name": "sort_field",
+              "value": "time_updated"
+            },
+            {
+              "name": "owner_info",
+              "value": "true"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "freelancer-oauth-v1",
+              "value": "={{ $json.TOKEN }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1e1e2f1d-9dea-4771-a4b2-f2a0d7a7f32c",
+      "name": "Fetch active projects3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -48,
+        1568
+      ],
+      "disabled": true,
+      "notes": "Fetch newest active projects with full description, employer details, and reputation. Requires a Freelancer OAuth token in n8n credentials or a static header value.\n\nDocs: https://developers.freelancer.com/docs/projects/projects#projects-get"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://' + ($json.SANDBOX ? 'www.freelancer-sandbox.com' : 'www.freelancer.com') + '/api/projects/0.1/projects/active/?' + ($json.FOCUS_JOB_IDS || '').split(',').map(s => 'jobs[]=' + s.trim()).join('&') }}",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify({\n  limit: 100,\n  compact: false,\n  full_description: true,\n  job_details: true,\n  user_reputation: true,\n  owner_info: true,\n  upgrade_details: true,\n  'project_types[]': 'fixed',\n  sort_field: 'time_updated',\n  from_time: Math.floor(Date.now() / 1000) - 3600,\n}) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "freelancer-oauth-v1",
+              "value": "={{ $json.TOKEN }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2560,
+        304
+      ],
+      "id": "5bb7fc58-4ef6-4e81-8673-34af9f1188e9",
+      "name": "Fetch active projects"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "budget",
+              "leftValue": "={{ $json.budget_avg_usd }}",
+              "rightValue": "={{ $json._config.MIN_BUDGET_USD }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "bid-count",
+              "leftValue": "={{ $json.bid_count }}",
+              "rightValue": "={{ $json._config.MAX_BIDS }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "description-length",
+              "leftValue": "={{ $json.description_length }}",
+              "rightValue": "={{ $json._config.MIN_DESCRIPTION_LENGTH }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "payment-verified",
+              "leftValue": "={{ $json.employer.payment_verified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "exclude-keywords",
+              "leftValue": "={{ ($json.exclude_hits || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ad5111fe-3fe9-4c14-8cf8-34b30c62b568",
+              "leftValue": "={{ $json._reasons.trust_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c02e8d0f-5feb-4f5f-acfe-74b2f48f7177",
+      "name": "Hard filters1",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        1376
+      ],
+      "disabled": true,
+      "notes": "Discards obvious skips before spending an AI call:\n- Budget too low\n- Too many existing bids\n- Description too short (generic post)\n- Employer payment not verified\n- Employer with enough reviews but poor rating\n- Contains any excluded keywords"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "list",
+          "cachedResultName": "freelancer-bids"
+        },
+        "text": "={{ (() => {\n  const j = $('Attach bidder id').item.json;\n  const v = j.ai_verdict || {};\n  const p = j.bid_payload || {};\n  return [\n    '*' + (j.project_title || 'Untitled') + '*',\n    j.project_url || '',\n    '',\n    '💰 $' + (j.bid_amount_usd || 0) + '  ·  ⏱ ' + (p.period || '?') + ' days  ·  ⭐ ' + (v.quality_score ?? '?') + '/10',\n    '📊 ' + (j.bid_count ?? '?') + ' bids  ·  Budget $' + (j.budget_range_usd || [0,0]).join('–'),\n    (j.portfolio_used ? '🔗 Referenced: ' + j.portfolio_used : ''),\n    '',\n    '_' + (v.reasoning || '') + '_',\n    ((v.red_flags || []).length ? '⚠️ ' + v.red_flags.join(' · ') : ''),\n    '',\n    '```' + (p.description || '') + '```',\n    ((j.proposal_assumptions || []).length ? 'Assumptions: ' + j.proposal_assumptions.join(', ') : '')\n  ].filter(Boolean).join('\\n');\n})() }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        624,
+        80
+      ],
+      "id": "0cf1ad52-81aa-4f84-b89e-813758eeb0e2",
+      "name": "Send a message",
+      "webhookId": "00000000-0000-0000-0000-000000000000",
+      "credentials": {
+        "slackApi": {
+          "id": "YOUR_SLACK_CREDENTIAL_ID",
+          "name": "YOUR_SLACK_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "action",
+              "name": "action",
+              "type": "string",
+              "value": "SUBMITTED"
+            },
+            {
+              "id": "project-id",
+              "name": "project_id",
+              "type": "number",
+              "value": "={{ $('Attach bidder id').item.json.project_id }}"
+            },
+            {
+              "id": "project-title",
+              "name": "project_title",
+              "type": "string",
+              "value": "={{ $('Attach bidder id').item.json.project_title }}"
+            },
+            {
+              "id": "project-url",
+              "name": "project_url",
+              "type": "string",
+              "value": "={{ $('Attach bidder id').item.json.project_url }}"
+            },
+            {
+              "id": "bid-amount",
+              "name": "bid_amount",
+              "type": "number",
+              "value": "={{ $('Attach bidder id').item.json.bid_payload.amount }}"
+            },
+            {
+              "id": "delivery-days",
+              "name": "delivery_days",
+              "type": "number",
+              "value": "={{ $('Attach bidder id').item.json.bid_payload.period }}"
+            },
+            {
+              "id": "quality-score",
+              "name": "quality_score",
+              "type": "number",
+              "value": "={{ $('Attach bidder id').item.json.ai_verdict.quality_score }}"
+            },
+            {
+              "id": "bid-id",
+              "name": "freelancer_bid_id",
+              "type": "number",
+              "value": "={{ $json.result && $json.result.id }}"
+            },
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f8d8c93c-01fb-4bc2-abaa-04cbff6ba703",
+      "name": "Log SUBMITTED",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://' + ($json.SANDBOX ? 'www.freelancer-sandbox.com' : 'www.freelancer.com') + '/api/projects/0.1/projects/active/?' + ($json.FOCUS_JOB_IDS || '').split(',').map(s => 'jobs[]=' + s.trim()).join('&') }}",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify({\n  limit: 100,\n  compact: false,\n  full_description: true,\n  job_details: true,\n  user_reputation: true,\n  owner_info: true,\n  upgrade_details: true,\n  'project_types[]': 'fixed',\n  sort_field: 'time_updated',\n  from_time: Math.floor(Date.now() / 1000) - 3600,\n}) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "freelancer-oauth-v1",
+              "value": "={{ $json.TOKEN }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -848,
+        1408
+      ],
+      "id": "f8630095-731c-4b70-9dc5-721a258c059f",
+      "name": "Fetch active projects4",
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "1": {
+      "main": [
+        []
+      ]
+    },
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Fetch active projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per project": {
+      "main": [
+        [
+          {
+            "node": "Normalize project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize project": {
+      "main": [
+        [
+          {
+            "node": "Hard filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: classify & score": {
+      "main": [
+        [
+          {
+            "node": "Merge AI verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge AI verdict": {
+      "main": [
+        [
+          {
+            "node": "Should bid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should bid?": {
+      "main": [
+        [
+          {
+            "node": "AI: draft proposal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log SKIPPED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: draft proposal": {
+      "main": [
+        [
+          {
+            "node": "Prepare bid payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare bid payload": {
+      "main": [
+        [
+          {
+            "node": "Attach bidder id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get my user id": {
+      "main": [
+        []
+      ]
+    },
+    "Attach bidder id": {
+      "main": [
+        [
+          {
+            "node": "Live mode?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live mode?": {
+      "main": [
+        [
+          {
+            "node": "Submit bid",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log DRY_RUN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit bid": {
+      "main": [
+        [
+          {
+            "node": "Log SUBMITTED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hard filters": {
+      "main": [
+        [
+          {
+            "node": "AI: classify & score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch active projects3": {
+      "main": [
+        []
+      ]
+    },
+    "Fetch active projects": {
+      "main": [
+        [
+          {
+            "node": "One item per project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log SUBMITTED": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch active projects4": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Karachi",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "00000000-0000-0000-0000-000000000000",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}

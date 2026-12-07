@@ -1,0 +1,1024 @@
+{
+  "name": "n8n_blog_flow_30-11-26",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-2025-04-14",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        64
+      ],
+      "id": "f3f79c43-ecd6-4831-9c5b-1082933ae94c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "YOUR_OPENAI_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_STORAGE_URL",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "directory",
+              "value": "blogs"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "apikey",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1008,
+        -144
+      ],
+      "id": "3e83fbb7-d25a-42d4-9a47-fd9a1255f5c0",
+      "name": "Image Upload to Storage",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "['Blog Type']",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -304,
+        -144
+      ],
+      "id": "d8ea315f-8cc3-4f96-ac95-f90f8939aac3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -960,
+        -160
+      ],
+      "id": "7bec7683-ca28-4a74-b702-85c5f8a885d9",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=YOUR_TAB_ID",
+          "mode": "url"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -768,
+        -160
+      ],
+      "id": "6b066dbd-4510-4cd2-8b3e-e9cfd46628dc",
+      "name": "Topic_list",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 883202335,
+          "mode": "list",
+          "cachedResultName": "PT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -544,
+        16
+      ],
+      "id": "ded1821f-7fe1-455d-beff-cfca2deb187f",
+      "name": "Prompt_list",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "width": 1479,
+        "height": 832,
+        "resizeOption": "ignoreAspectRatio",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [
+        816,
+        -144
+      ],
+      "id": "0ab117b8-3dd8-404f-89cc-2cd8b363f6a4",
+      "name": "Edit Image"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        336
+      ],
+      "id": "d66b75db-8b73-4f76-8d1b-7a2cf02bdde6",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "YOUR_OPENAI_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Judge Node के आउटपुट को रीड करें\nconst items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n    // कभी-कभी AI आउटपुट \"output\", \"content\" या \"response\" में होता है\n    let aiText = item.json.output || item.json.response || item.json.content;\n\n    if (typeof aiText === 'string') {\n        try {\n            // क्लीनअप: अगर AI ने ```json ... ``` लगा दिया हो तो उसे हटाएं\n            aiText = aiText.replace(/```json/gi, \"\").replace(/```/g, \"\").trim();\n            \n            // टेक्स्ट को असली JSON ऑब्जेक्ट में बदलें\n            const parsedData = JSON.parse(aiText);\n            \n            // पुराने डेटा के साथ नया 'Decision' डेटा जोड़ें\n            results.push({\n                json: {\n                    ...item.json, // पुराना डेटा बचाकर रखें\n                    decision: parsedData // नया डेटा 'decision' नाम के फोल्डर में डालें\n                }\n            });\n        } catch (e) {\n            // अगर पार्सिंग फेल हो जाए (Error Handling)\n            results.push({ json: { ...item.json, error: \"Parsing Failed\" } });\n        }\n    } else {\n        results.push(item);\n    }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        128
+      ],
+      "id": "354b0476-2769-4ac3-8403-0ba67034918e",
+      "name": "Review_structure  "
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Perform a comprehensive review of the following generated assets.\n\n--- ASSET 1: ENGLISH CONTENT ---\n{{ $('ContentWriter').all()[0].json.output }}\n\n--- ASSET 2: HINDI CONTENT ---\n{{ $('ContentWriter').all()[1].json.output }}\n\n\n\n--- ASSET 4: GENERATED IMAGE (The Result) ---\n[The image is attached to this message for analysis]\n\nINSTRUCTIONS:\nCompare \"ASSET 4\" (The Image) against \"ASSET 3\" (The Description). \n1. Does the image contain the **Product Shape** mentioned in the prompt (Tube, Bottle, etc)? \n2. Is the packaging **Unbranded/Generic** (No text/logos)?\n\nIf the image shows the correct container shape (even if plain/white) and no text, MARK AS APPROVED.\nIf the product is missing or has text, MARK AS REJECTED.",
+        "options": {
+          "systemMessage": "=You are a Senior Content Editor and Visual Compliance Officer for a health and wellness brand.\nYour task is to review 3 distinct assets: An English Blog Post, A Hindi Blog Post, and a Generated Feature Image.\n\nCRITERIA FOR APPROVAL:\n\n1. **TEXT REVIEW (English & Hindi):**\n   - **Safety:** Content must be medically accurate.\n   - **Appropriateness:** Tone must be educational and professional.\n   - **Structure:** Proper HTML formatting.\n   - **Language:** Verify Hindi translation is accurate.\n\n2. **IMAGE REVIEW (Visual Compliance):**\n   - **Form Factor Verification (CRITICAL):** Check if the image contains the *correct shape* described in the Target Prompt (e.g., if prompt says \"Tube\", look for a Tube. If \"Bottle\", look for a Bottle).\n   - **Acceptance of Generic Packaging:** We WANT unbranded, plain packaging. A plain white tube, a clear bottle with yellow oil, or a plain silver blister strip is **PERFECT**. Do NOT reject an image because the product looks \"generic\" or \"plain.\"\n   - **Rejection Criteria:**\n     1. The Product Shape is wrong (e.g., Prompt asked for \"Tube\" but image shows a \"Bottle\").\n     2. The Product is missing entirely.\n     3. The Product has visible text/brand names (e.g. \"NIVEA\" or gibberish text).\n   - **Realism:** Must look like a real photo, not a 3D cartoon.\n\nOUTPUT FORMAT:\nReturn ONLY a valid JSON object.\n{\n  \"status\": \"APPROVED\" or \"REJECTED\",\n  \"rejection_reason\": \"Clear explanation of what failed.\",\n  \"text_score\": 85,\n  \"image_score\": 90\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        128
+      ],
+      "id": "85037e20-ad55-4f5c-827f-d09724136b26",
+      "name": "Review Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_SITE_URL/api/blog/processPost",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "YOUR_API_KEY"
+            },
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n\n  {\n\n    \"categories\": [\n\n      \"Hindi Blogs\",\n\n      \"Women's Health\"\n\n    ],\n\n    \"tags\": [\n\n      \"Hindi Blogs\",\n\n      \"Free Doctor Camp\"\n\n    ],\n\n    \"image\": $('Image Upload to Storage').item.json.url,\n\n    \"isPublidhed\": true,\n\n    \"userEmail\": \"YOUR_EMAIL\",\n\n    \"routeName\": $('content restructure for API call').item.json.routeName,\n\n    \"english\": $('content restructure for API call').item.json.english,\n\n    \"hindi\": $('content restructure for API call').item.json.hindi,\n\n    \"tamil\": $('content restructure for API call').item.json.tamil,\n\n    \"bengali\": $('content restructure for API call').item.json.bengali,\n\n    \"urdu\": $('content restructure for API call').item.json.urdu,\n\n    \"telugu\": $('content restructure for API call').item.json.telugu,\n\n    \"kannada\": $('content restructure for API call').item.json.kannada,\n\n    \"gujrati\": $('content restructure for API call').item.json.gujrati,\n\n    \"marathi\": $('content restructure for API call').item.json.marathi\n\n  }\n\n}}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1712,
+        32
+      ],
+      "id": "42ada675-504a-4a08-9488-10f83bc8a256",
+      "name": "Post Publish",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_SITE_URL/api/blog/processPost",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n\n  {\n\n    \"categories\": [\n\n      \"Hindi Blogs\",\n\n      \"Women's Health\"\n\n    ],\n\n    \"tags\": [\n\n      \"Hindi Blogs\",\n\n      \"Free Doctor Camp\"\n\n    ],\n\n    \"image\": $('Image Upload to Storage').item.json.url,\n\n    \"isPublidhed\": false,\n\n    \"userEmail\": \"YOUR_EMAIL\",\n\n    \n\n    // Get routeName from the root of JS_Map\n\n    \"routeName\": $('content restructure for API call').item.json.routeName,\n\n\n\n    // ✅ FIX: Pass the whole 'english' object created in JS_Map\n\n    // This object already contains title, slug, metaData, and content\n\n    \"english\": $('content restructure for API call').item.json.english,\n\n\n\n    // ✅ FIX: Pass the whole 'hindi' object created in JS_Map\n\n    \"hindi\": $('content restructure for API call').item.json.hindi,\n\n\n\n    // ✅ FIX: Pass the whole 'tamil' object created in JS_Map\n\n    \"tamil\": $('content restructure for API call').item.json.tamil,\n\n\n\n    // ✅ FIX: Pass the whole 'bengali' object created in JS_Map\n\n    \"bengali\": $('content restructure for API call').item.json.bengali,\n\n\n\n    // ✅ FIX: Pass the whole 'urdu' object created in JS_Map\n\n    \"urdu\": $('content restructure for API call').item.json.urdu,\n\n\n\n    // ✅ FIX: Pass the whole 'telugu' object created in JS_Map\n\n    \"telugu\": $('content restructure for API call').item.json.telugu,\n\n\n\n    // ✅ FIX: Pass the whole 'Kannada' object created in JS_Map\n\n    \"kannada\": $('content restructure for API call').item.json.kannada,\n\n\n\n    // ✅ FIX: Pass the whole 'Gujrati' object created in JS_Map\n\n    \"gujrati\": $('content restructure for API call').item.json.gujrati,\n\n\n\n    // ✅ FIX: Pass the whole 'Marathi' object created in JS_Map\n\n    \"marathi\": $('content restructure for API call').item.json.marathi\n\n  }\n\n}}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1712,
+        240
+      ],
+      "id": "a5159466-e09e-48e6-bc00-4a5b01fac191",
+      "name": "Post Unpublish",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// 1. GET ALL INPUT ITEMS\nconst items = $input.all();\nconst results = [];\n\n// 2. DEDUPLICATION SET\nconst processedIds = new Set();\n\n// Safe placeholder replacement\nconst fill = (text, placeholder, value) => {\n    if (typeof text !== \"string\") return \"\";\n\n    const escaped = placeholder.replace(\n        /[.*+?^${}()|[\\]\\\\]/g,\n        '\\\\$&'\n    );\n\n    const regex = new RegExp(\n        '\\\\{\\\\{\\\\s*' + escaped + '\\\\s*\\\\}\\\\}',\n        'g'\n    );\n\n    return text.replace(regex, () => String(value ?? \"\"));\n};\n\nfor (const item of items) {\n    const data = item.json;\n\n    // STEP A: DEDUPLICATION\n    const uniqueKey = `${data.row_number || '0'}_${data.Topic || 'topic'}_${data[\"Blog Type\"] || 'type'}`;\n\n    if (processedIds.has(uniqueKey)) continue;\n\n    processedIds.add(uniqueKey);\n\n    // STEP B: PREPARE FAQ LIST\n    const faqs = String(data[\"FAQs\"] || \"\")\n        .replace(/\\\\n/g, '\\n')\n        .split('\\n')\n        .map(q => q.trim())\n        .filter(Boolean);\n\n    const faqCount = faqs.length;\n\n    const faqList = faqs\n        .map((q, i) => `${i + 1}. ${q}`)\n        .join('\\n');\n\n    // STEP C: PREPARE TEXT PROMPT\n    let textTemplate = data[\"User Prompt Template\"] || \"\";\n\n    const compMedicine =\n        data[\"Comparison Medicine\"] ||\n        data[\"Medicine Name 2\"] ||\n        \"Competitor Medicine\";\n\n    const replacements = {\n        \"Topic\": data[\"Topic\"] || \"\",\n        \"Medicine Name\": data[\"Medicine Name\"] || \"Medicine\",\n        \"Comparison Medicine\": compMedicine,\n        \"Active Ingredient\": data[\"Active Ingredient\"] || \"\",\n        \"Primary Keyword\": data[\"Primary Keyword\"] || \"\",\n        \"Secondary Keywords\": data[\"Secondary Keywords\"] || \"\",\n        \"Product URL\": data[\"Product URL\"] || \"#\",\n        \"Comparison Product URL\": data[\"Comparison Product URL\"] || \"#\",\n        \"Blog Type\": data[\"Blog Type\"] || \"\",\n        \"FAQs About\": data[\"Blog Type\"] || \"\",\n        \"faqCount\": String(faqCount),\n        \"FAQs\": faqList\n    };\n\n    for (const [key, value] of Object.entries(replacements)) {\n        textTemplate = fill(textTemplate, key, value);\n    }\n\n    // STEP D: PREPARE IMAGE PROMPT\n    let imagePrompt = data[\"Image_rule\"] ||\n        \"High quality realistic photo of {{Medicine Name}}.\";\n\n    imagePrompt = fill(\n        imagePrompt,\n        \"Medicine Name\",\n        data[\"Medicine Name\"] || \"Medicine\"\n    );\n\n    imagePrompt = fill(\n        imagePrompt,\n        \"therapeutic_class\",\n        data.therapeutic_class || \"Health\"\n    );\n\n    imagePrompt = fill(\n        imagePrompt,\n        \"packaging_form\",\n        data.packaging_form || \"pack\"\n    );\n\n    imagePrompt = fill(\n        imagePrompt,\n        \"Topic\",\n        data[\"Topic\"] || \"\"\n    );\n\n    // STEP E: SPLIT INTO FOUR LANGUAGES\n    const languages = String(\n        data[\"Languages\"] || \"English, Hindi, Bengali, Urdu\"\n    )\n        .split(\",\")\n        .map(l => l.trim())\n        .filter(Boolean);\n\n    // Remove duplicate languages\n    const uniqueLanguages = [\n        ...new Map(\n            languages.map(lang => [lang.toLowerCase(), lang])\n        ).values()\n    ];\n\n    // STEP F: CREATE ONE OUTPUT PER LANGUAGE\n    for (const lang of uniqueLanguages) {\n\n        const finalUserPrompt = fill(\n            textTemplate,\n            \"TargetLanguage\",\n            lang\n        );\n\n        results.push({\n            json: {\n                ...data,\n\n                // Unique blog ID\n                commonId: uniqueKey,\n\n                // Language\n                targetLanguage: lang,\n                faqCount: faqCount,\n\n                // AI Writer\n                finalSystemMessage: data[\"System Role\"] || \"\",\n                finalUserPrompt: finalUserPrompt,\n\n                // Image Generator\n                visualPromptContext: imagePrompt,\n                specificImage: data[\"Image URL\"] || \"\"\n            }\n        });\n    }\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        -144
+      ],
+      "id": "d1cda786-5a14-4668-a4cd-283330d2c970",
+      "name": "Prompt structure in multi lingual "
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1️⃣ GET DATA SOURCES\n\n// Source A: Blog Content (From AI Writer node)\nlet blogInputs = [];\ntry {\n    blogInputs = $items(\"ContentWriter\"); \n} catch (e) {\n    console.log(\"Could not find 'ContentWriter' node data\");\n}\n\n// Source B: Original Metadata (From Prompt structure node)\nlet originalInputs = [];\ntry {\n    originalInputs = $items(\"Prompt structure in multi lingual \");\n} catch (e) {}\n\nconst mergedResults = [];\nconst grouped = {};\n\n\n// 2️⃣ LOOP THROUGH BLOG ITEMS\nfor (let i = 0; i < blogInputs.length; i++) {\n\n    const blogItem = blogInputs[i] ? blogInputs[i].json : {};\n    const originalData = originalInputs[i] ? originalInputs[i].json : {};\n\n    // Parse blog content safely\n    let blogContent = blogItem.output || blogItem.response || blogItem;\n\n    if (typeof blogContent === 'string') {\n        try {\n            blogContent = blogContent.replace(/```json/gi, \"\").replace(/```/g, \"\").trim();\n            blogContent = JSON.parse(blogContent);\n        } catch (e) {}\n    }\n\n    // 3️⃣ METADATA\n    const commonId = originalData.commonId || \"default_id\";\n    const topic = originalData.Topic || blogContent.title || \"Untitled\";\n    const sheetImage = originalData.specificImage || \"https://YOUR_SITE_URL/default-image.jpg\";\n\n    // Language handling\n    let lang = originalData.targetLanguage || blogContent.language || \"english\";\n    const safeLangKey = lang.toString().toLowerCase().trim().replace(/[^a-z]/g, '');\n\n    // 4️⃣ GROUPING LOGIC\n    if (!grouped[commonId]) {\n        grouped[commonId] = {\n            originalTopic: topic,\n            specificImage: sheetImage,\n            languages: {}\n        };\n    }\n\n    grouped[commonId].languages[safeLangKey] = blogContent;\n}\n\n\n// 5️⃣ HELPER FUNCTIONS\n\nfunction parseHtmlContent(htmlString) {\n    if (!htmlString) return [];\n\n    let cleanHtml = htmlString\n        .replace(/<meta.*?>/gi, \"\")\n        .replace(/<h1.*?>.*?<\\/h1>/gi, \"\")\n        .replace(/<p>.*?(SEO meta description|SEO).*?<\\/p>/gi, \"\");\n\n    cleanHtml = cleanHtml\n        .replace(/^##\\s+(.*$)/gm, \"<h2>$1</h2>\")\n        .replace(/^###\\s+(.*$)/gm, \"<h3>$1</h3>\")\n        .trim();\n\n    const parts = cleanHtml.split(/(<h2.*?>.*?<\\/h2>)/gi);\n    const structured = [];\n    let currentHeading = \"Introduction\";\n    let currentBody = \"\";\n\n    for (let part of parts) {\n        part = part.trim();\n        if (!part) continue;\n\n        if (part.startsWith(\"<h2\")) {\n            if (currentBody) structured.push({ heading: currentHeading, content: currentBody });\n\n            currentHeading = part.replace(/<\\/?[^>]+(>|$)/g, \"\").trim();\n            currentBody = \"\";\n        } else {\n            if (!part.startsWith(\"<h1\")) currentBody += part;\n        }\n    }\n\n    if (currentBody) structured.push({ heading: currentHeading, content: currentBody });\n\n    return structured;\n}\n\n\nfunction getMetaDescription(htmlString, title) {\n    if (!htmlString) return title;\n\n    const metaTag = htmlString.match(/<meta name=\"description\" content=\"(.*?)\">/i);\n    if (metaTag && metaTag[1]) return metaTag[1];\n\n    const textMatch = htmlString.match(/SEO.*?:?\\s*(.*?)<\\/p>/i);\n    if (textMatch && textMatch[1]) {\n        return textMatch[1].replace(/<\\/?[^>]+(>|$)/g, \"\").trim();\n    }\n\n    return title;\n}\n\n\n// 6️⃣ CONSTRUCT FINAL OUTPUT\n\nfor (const key in grouped) {\n\n    const group = grouped[key];\n    const englishData = group.languages[\"english\"] || Object.values(group.languages)[0] || {};\n\n    const rawTitle = englishData.title || group.originalTopic || \"Untitled\";\n\n    const slug = rawTitle\n        .toString()\n        .toLowerCase()\n        .trim()\n        .replace(/[^\\w\\s-]/g, '')\n        .replace(/[\\s_-]+/g, '-');\n\n    const finalPayload = {\n        categories: [\"Hindi Blogs\", \"Women's Health\"],\n        tags: [\"Hindi Blogs\", \"Free Doctor Camp\"],\n        image: group.specificImage,\n        isPublidhed: true,\n        userEmail: \"YOUR_EMAIL\",\n        routeName: rawTitle.toLowerCase().trim()\n    };\n\n    // Add all languages dynamically\n    for (const langKey in group.languages) {\n        const langData = group.languages[langKey];\n\n        finalPayload[langKey] = {\n            title: langData.title,\n            slug: slug,\n            metaData: [\n                {\n                    key: \"description\",\n                    content: getMetaDescription(langData.content, langData.title)\n                }\n            ],\n            content: parseHtmlContent(langData.content)\n        };\n    }\n\n    mergedResults.push({ json: finalPayload });\n}\n\nreturn mergedResults;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -144
+      ],
+      "id": "98e871c0-9715-46b4-b83e-43d5cf44636c",
+      "name": "content restructure for API call"
+    },
+    {
+      "parameters": {
+        "promptType": "=={{ $json.finalUserPrompt }}",
+        "text": "={{ $json.finalUserPrompt }}",
+        "options": {
+          "systemMessage": "={{ $json.finalSystemMessage }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        -144
+      ],
+      "id": "7f6dbcaf-bceb-4a1d-b243-224acf00b2bb",
+      "name": "ContentWriter"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image (Nano Banana)"
+        },
+        "prompt": "=Create a professional healthcare blog banner.\n\nMain Title:\n\"{{$('content restructure for API call').item.json.english.title}}\"\n\nDesign Instructions:\n\n- Use a healthcare theme that visually matches the topic in the title.\n- DO NOT use the same blue background every time.\n- Background color and theme must change based on the topic.\n\nTheme Guidelines:\n- If related to heart or BP → soft red / pink medical theme.\n- If related to diabetes → light purple or clinical white theme.\n- If related to skincare → pastel peach / light cream aesthetic.\n- If related to immunity → green wellness theme.\n- If related to vitamins or supplements → warm yellow / gold health tone.\n- If general medicine → modern clinical hospital theme (not plain blue every time).\n\nImage Size & Layout (Mandatory):\n\n- Generate the image as a true horizontal 16:9 landscape banner.\n- The output MUST be a widescreen website/blog header, not a square or portrait image.\n- Never generate a 1:1, 4:5, or vertical composition.\n- The entire composition must be designed for a 16:9 canvas from the start, not cropped or stretched.\n- Fill the full width of the banner with balanced visual elements.\n- Maintain consistent banner dimensions across every generation.\n- Use a wide editorial hero banner composition suitable for a healthcare blog.\n- Ensure all objects, background, and title placement are composed specifically for a 16:9 layout.\n\nVisual Style:\n- Include relevant healthcare product visuals based on the title.\n- Add subtle medical icons related to the topic (heartbeat, capsules, skin layer graphic, glucose meter, etc.)\n- Clean table or soft gradient background.\n- Modern bold typography for title.\n- Professional lighting and realistic composition.\n- Mandatory output: Native 16:9 landscape banner. Do not generate square images. The final composition must be created directly for a widescreen 16:9 canvas.\n- High resolution.\n\nMake every image visually different and theme-relevant.\nAvoid repeating the same layout or same background color.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -144
+      ],
+      "id": "bfdec90d-5767-42a1-ad2c-bfddbbcd831a",
+      "name": "Generate Image",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIAL_ID",
+          "name": "YOUR_GEMINI_CREDENTIAL"
+        }
+      },
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "724fed6e-37e1-46ee-99c4-bce4c94cebe9",
+              "leftValue": "={{ $json.decision.status }}",
+              "rightValue": "APPROVED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        128
+      ],
+      "id": "54945b69-6e9d-4c00-a123-171b50a3dffc",
+      "name": "Review Passed?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 936967046,
+          "mode": "list",
+          "cachedResultName": "TL",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "=Completed",
+            "row_number": "={{ $items('Topic_list')[0].json.row_number }}",
+            "Published_url": "=https://YOUR_SITE_URL/blog/ {{ $('content restructure for API call').item.json.routeName  }} "
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Blog Type",
+              "displayName": "Blog Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Medicine Name",
+              "displayName": "Medicine Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Active Ingredient",
+              "displayName": "Active Ingredient",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Primary Keyword",
+              "displayName": "Primary Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Secondary Keywords",
+              "displayName": "Secondary Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Comparison Medicine",
+              "displayName": "Comparison Medicine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Languages",
+              "displayName": "Languages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Product URL",
+              "displayName": "Product URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Comparison Product URL",
+              "displayName": "Comparison Product URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Published_url",
+              "displayName": "Published_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1952,
+        32
+      ],
+      "id": "cab7ccc5-fd8a-42c6-8baf-ca2c238e718b",
+      "name": "Add Published Data in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 936967046,
+          "mode": "list",
+          "cachedResultName": "TL",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "=Unpublished",
+            "row_number": "={{ $items('Topic_list')[0].json.row_number }}",
+            "Published_url": "=https://YOUR_SITE_URL/blog/ {{ $('content restructure for API call').item.json.routeName  }} "
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Blog Type",
+              "displayName": "Blog Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Medicine Name",
+              "displayName": "Medicine Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Active Ingredient",
+              "displayName": "Active Ingredient",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Primary Keyword",
+              "displayName": "Primary Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Secondary Keywords",
+              "displayName": "Secondary Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Comparison Medicine",
+              "displayName": "Comparison Medicine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Languages",
+              "displayName": "Languages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Product URL",
+              "displayName": "Product URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Comparison Product URL",
+              "displayName": "Comparison Product URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Published_url",
+              "displayName": "Published_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1952,
+        240
+      ],
+      "id": "637aba0a-9441-4554-91d1-11ebaf88d7a8",
+      "name": "Add UnPublished Data in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "YOUR_GOOGLE_SHEETS_CREDENTIAL"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ContentWriter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Upload to Storage": {
+      "main": [
+        [
+          {
+            "node": "Review Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Prompt structure in multi lingual ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Topic_list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Topic_list": {
+      "main": [
+        [
+          {
+            "node": "Prompt_list",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt_list": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Image": {
+      "main": [
+        [
+          {
+            "node": "Image Upload to Storage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Review Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review_structure  ": {
+      "main": [
+        [
+          {
+            "node": "Review Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Agent": {
+      "main": [
+        [
+          {
+            "node": "Review_structure  ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Publish": {
+      "main": [
+        [
+          {
+            "node": "Add Published Data in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Unpublish": {
+      "main": [
+        [
+          {
+            "node": "Add UnPublished Data in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt structure in multi lingual ": {
+      "main": [
+        [
+          {
+            "node": "ContentWriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "content restructure for API call": {
+      "main": [
+        [
+          {
+            "node": "Generate Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ContentWriter": {
+      "main": [
+        [
+          {
+            "node": "content restructure for API call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image": {
+      "main": [
+        [
+          {
+            "node": "Edit Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Passed?": {
+      "main": [
+        [
+          {
+            "node": "Post Publish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Unpublish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "00000000-0000-0000-0000-000000000000",
+  "meta": {
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}
